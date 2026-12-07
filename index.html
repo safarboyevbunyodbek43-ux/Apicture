@@ -1,567 +1,1024 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sotar — telefon suratidan Uzum kartochkasi</title>
-<meta name="description" content="Mahsulotni telefonda suratga oling — Sotar orqa fonni olib tashlaydi va 1 daqiqada Uzum uchun tayyor kartochka yasaydi.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sotar — Apicture</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-/* =========================================================
-   SOZLAMALAR — faqat shu yerni o'zgartirasiz
-   ========================================================= */
-:root{
-  --paper:#F3F5F2;   /* fon */
-  --ink:#1A2B24;     /* asosiy matn */
-  --muted:#5F6D66;   /* ikkinchi darajali matn */
-  --green:#12805C;   /* asosiy rang */
-  --green-d:#0B5A40;
-  --tag:#FFD23F;     /* narx yorlig'i sariq */
-  --line:#D9DED9;
-  --wood1:#B9875A; --wood2:#A2724A;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Onest',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-img,svg,canvas{display:block;max-width:100%}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--tag);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-h1,h2,h3{font-family:'Unbounded',sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
-h2{font-size:clamp(28px,4.2vw,44px);font-weight:800;max-width:18ch}
-p{margin:0}
-
-/* ---------- Tepa panel ---------- */
-.top{position:sticky;top:0;z-index:20;background:rgba(243,245,242,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.logo{font-family:'Unbounded',system-ui,sans-serif;font-weight:800;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo i{width:22px;height:22px;background:var(--tag);border-radius:6px 6px 6px 0;transform:rotate(-8deg);box-shadow:2px 2px 0 var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 24px;font:700 16px 'Onest',system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
-.btn:active{transform:scale(.97)}
-.btn-green{background:var(--green);color:#fff}
-.btn-green:hover{background:var(--green-d)}
-.btn-ink{background:var(--ink);color:#fff}
-.btn-sm{padding:10px 18px;font-size:15px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-
-/* ---------- Hero ---------- */
-.hero{padding:64px 0 24px}
-.hero h1{font-size:clamp(38px,7.4vw,88px);font-weight:800;max-width:13ch}
-.hero .lead{margin-top:22px;font-size:clamp(18px,2.2vw,21px);color:var(--muted);max-width:44ch}
-.hero .cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.hero .note{font-size:14px;color:var(--muted)}
-
-/* ---------- Surib boriladigan hikoya ---------- */
-.story{position:relative}
-.story-grid{display:grid;grid-template-columns:1fr;gap:0}
-.stage-col{position:sticky;top:62px;height:min(78vh,720px);display:flex;align-items:center;justify-content:center;z-index:2;background:var(--paper)}
-.steps-col{position:relative;z-index:1}
-.step{min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
-.step .n{font-family:'Unbounded',system-ui,sans-serif;font-weight:800;font-size:15px;color:var(--green);margin-bottom:10px}
-.step h3{font-size:clamp(24px,3.2vw,34px);font-weight:800;max-width:16ch}
-.step p{margin-top:12px;color:var(--muted);max-width:38ch}
-.step{opacity:.28;transition:opacity .4s}
-.step.on{opacity:1}
-@media (min-width:900px){
-  .story-grid{grid-template-columns:1.05fr .95fr;gap:60px}
-  .stage-col{order:2;height:calc(100vh - 62px)}
-  .steps-col{order:1}
-  .step{min-height:92vh}
-}
-@media (max-width:899px){
-  .stage-col{height:46vh;padding:10px 0}
-  .stage{width:auto;height:100%}
-  .step{min-height:85vh;justify-content:flex-end;padding:0 0 8vh}
-}
-
-/* Kartochka sahnasi */
-.stage{position:relative;width:min(100%,360px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(26,43,36,.45);transition:transform .7s cubic-bezier(.2,.8,.2,1),border-radius .7s}
-.stage .layer{position:absolute;inset:0;transition:opacity .7s ease}
-/* 0: yog'och stol */
-.l-table{background:
-   repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 2px,transparent 2px 23px),
-   repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 1px,transparent 1px 41px),
-   linear-gradient(160deg,var(--wood1),var(--wood2));}
-.l-table::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,240,200,.35),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(0,0,0,.35),transparent 60%)}
-.l-clutter{position:absolute;inset:0}
-/* 1: shaffof fon (katakcha) */
-.l-checker{background:conic-gradient(#e6e9e6 25%,#fff 0 50%,#e6e9e6 0 75%,#fff 0) 0 0/28px 28px}
-/* 2: yashil kartochka foni */
-.l-card{background:radial-gradient(circle at 50% 55%,#2fa57c 0,var(--green) 45%,var(--green-d) 100%)}
-.l-title{position:absolute;left:7%;right:7%;top:6%;color:#fff;font:800 clamp(20px,6.4vw,27px)/1.1 'Unbounded',system-ui,sans-serif;transition:opacity .6s .1s,transform .6s .1s}
-.l-pills{position:absolute;left:7%;bottom:6%;display:flex;flex-direction:column;gap:8px}
-.pill{background:#fff;color:var(--green-d);font:700 13.5px 'Onest',system-ui,sans-serif;padding:8px 14px 8px 10px;border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(0,0,0,.15);transition:opacity .45s,transform .45s}
-.pill b{width:20px;height:20px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#fff;font-size:12px}
-.sticker{position:absolute;right:6%;top:30%;background:var(--tag);color:var(--ink);font:800 13px/1.1 'Unbounded',system-ui,sans-serif;padding:12px 12px;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;text-align:center;transform:rotate(12deg) scale(.4);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s;box-shadow:3px 3px 0 var(--ink)}
-/* Mahsulot (termos) */
-.product{position:absolute;left:50%;top:52%;width:36%;transform:translate(-50%,-50%) rotate(-7deg);transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .8s}
-.shadow-blob{position:absolute;left:50%;top:84%;width:46%;height:6%;transform:translateX(-58%);background:rgba(0,0,0,.35);filter:blur(10px);border-radius:50%;transition:opacity .6s}
-/* Telefon kamerasi ramkasi (faqat 0-bosqich) */
-.cam{position:absolute;inset:0;pointer-events:none;transition:opacity .5s}
-.cam span{position:absolute;width:26px;height:26px;border:3px solid rgba(255,255,255,.85)}
-.cam span:nth-child(1){left:14px;top:14px;border-right:0;border-bottom:0}
-.cam span:nth-child(2){right:14px;top:14px;border-left:0;border-bottom:0}
-.cam span:nth-child(3){left:14px;bottom:14px;border-right:0;border-top:0}
-.cam span:nth-child(4){right:14px;bottom:14px;border-left:0;border-top:0}
-.cam em{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:500 12px 'Onest',system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:999px;font-style:normal}
-
-/* Bosqichlarga qarab holat */
-.stage[data-s="0"] .l-checker,.stage[data-s="0"] .l-card{opacity:0}
-.stage[data-s="1"] .l-table,.stage[data-s="1"] .l-card,.stage[data-s="1"] .cam,.stage[data-s="1"] .shadow-blob{opacity:0}
-.stage[data-s="2"] .l-table,.stage[data-s="2"] .cam,.stage[data-s="2"] .shadow-blob,
-.stage[data-s="3"] .l-table,.stage[data-s="3"] .cam,.stage[data-s="3"] .shadow-blob{opacity:0}
-.stage:not([data-s="0"]) .product{transform:translate(-50%,-50%) rotate(0)}
-.stage[data-s="2"] .product,.stage[data-s="3"] .product{transform:translate(-50%,-46%) scale(1.08);filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
-.l-title{opacity:0;transform:translateY(-12px)}
-.stage[data-s="2"] .l-title,.stage[data-s="3"] .l-title{opacity:1;transform:none}
-.pill{opacity:0;transform:translateX(-16px)}
-.stage[data-s="3"] .pill{opacity:1;transform:none}
-.stage[data-s="3"] .pill:nth-child(2){transition-delay:.12s}
-.stage[data-s="3"] .pill:nth-child(3){transition-delay:.24s}
-.stage[data-s="3"] .sticker{opacity:1;transform:rotate(12deg) scale(1);transition-delay:.4s}
-.stage[data-s="0"]{transform:rotate(-2deg)}
-.stage[data-s="3"]{transform:rotate(1.5deg)}
-
-/* ---------- Kartochka yasash vositasi ---------- */
-.maker{padding:96px 0 40px}
-.maker .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
-.maker .head p{color:var(--muted);max-width:40ch}
-.maker-grid{display:grid;gap:28px}
-@media (min-width:900px){.maker-grid{grid-template-columns:1fr 1fr;align-items:start}}
-.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
-.field{margin-top:18px}
-.field:first-child{margin-top:0}
-.field > label,.field > .lbl{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
-input[type=text]{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font:16px 'Onest',system-ui,sans-serif;background:var(--paper);color:var(--ink)}
-input[type=text]:focus{outline:none;border-color:var(--green);background:#fff}
-.feats input+input{margin-top:8px}
-.drop{display:flex;align-items:center;gap:14px;border:2px dashed #b9c4bd;border-radius:14px;padding:18px;cursor:pointer;color:var(--muted);background:var(--paper);width:100%;font:500 15px 'Onest',system-ui,sans-serif;text-align:left}
-.drop:hover{border-color:var(--green);color:var(--green)}
-.drop .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:22px;border:1px solid var(--line)}
-.drop.has{border-style:solid;border-color:var(--green);color:var(--ink)}
-#file{display:none}
-.swatches{display:flex;gap:10px}
-.sw{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);cursor:pointer;padding:0}
-.sw[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
-.actions{margin-top:22px;display:grid;gap:10px}
-.status{font-size:14px;color:var(--muted);min-height:22px}
-.status.err{color:#b3261e}
-.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;display:none}
-.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-.preview{position:relative}
-.preview canvas{width:100%;height:auto;border-radius:18px;background:repeating-conic-gradient(#e9ece9 0 25%,#f6f7f6 0 50%) 0 0/24px 24px}
-.preview .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px;font-size:15px}
-.hint{font-size:13px;color:var(--muted);margin-top:10px}
-
-/* ---------- Narxlar ---------- */
-.prices{padding:90px 0}
-.price-list{margin-top:34px;border-top:2px solid var(--ink)}
-.price-row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}
-.price-row h3{font-size:clamp(20px,2.6vw,26px);font-weight:600}
-.price-row p{grid-column:1;color:var(--muted);font-size:15px}
-.tag{grid-row:1 / span 2;grid-column:2;position:relative;background:var(--tag);font:800 clamp(16px,2.2vw,20px) 'Unbounded',system-ui,sans-serif;padding:12px 18px 12px 26px;border-radius:6px 12px 12px 6px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);white-space:nowrap}
-.tag::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--paper)}
-.tag.free{background:var(--green);color:#fff}
-.price-note{margin-top:18px;font-size:15px;color:var(--muted)}
-
-/* ---------- Savollar ---------- */
-.faq{padding:20px 0 90px}
-.faq-list{margin-top:28px;max-width:760px}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:18px;position:relative}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:4px;top:14px;font:600 26px 'Unbounded',system-ui,sans-serif;color:var(--green);transition:transform .25s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{padding:0 0 20px;color:var(--muted);max-width:60ch}
-
-/* ---------- Pastki qism ---------- */
-.final{background:var(--ink);color:#fff;padding:80px 0}
-.final h2{max-width:20ch}
-.final p{margin-top:14px;color:#b8c4be;max-width:46ch}
-.final .cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
-.final .btn-ink{background:#fff;color:var(--ink)}
-footer{background:var(--ink);color:#8c9a93;font-size:14px;padding:0 0 30px}
-footer .wrap{border-top:1px solid #2e4239;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition:none!important;animation:none!important}
-  html{scroll-behavior:auto}
-}
+  html, body { -webkit-tap-highlight-color: transparent; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f8fafc; }
+  .tabnum { font-variant-numeric: tabular-nums; }
+  .tpl-card.selected { outline: 3px solid #4f46e5; outline-offset: 2px; }
+  .chip input:checked + span { background:#4f46e5; color:#fff; border-color:#4f46e5; }
+  .hidden-force { display:none !important; }
+  #resultCanvas { width:100%; height:auto; aspect-ratio:3/4; background:#e2e8f0; }
 </style>
 </head>
-<body>
+<body class="min-h-screen text-slate-800">
 
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="#"><i aria-hidden="true"></i><span class="brand">Sotar</span></a>
-    <a class="btn btn-green btn-sm" href="#maker">Kartochka yasash</a>
+<!-- ================= JONLI TAYMER (eng yuqorida) ================= -->
+<div id="timerBar" class="sticky top-0 z-50 bg-gradient-to-r from-rose-600 to-orange-500 text-white text-center px-3 py-2 shadow-lg">
+  <div class="text-[11px] sm:text-xs uppercase tracking-wide opacity-90" id="timerLabel" data-i18n="timerLabel"></div>
+  <div id="timer" class="font-mono font-extrabold text-xl sm:text-3xl tabnum">--</div>
+</div>
+
+<!-- ================= SARLAVHA ================= -->
+<header class="max-w-3xl mx-auto px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
+  <div>
+    <div class="text-2xl font-black tracking-tight text-indigo-600">Sotar</div>
+    <div class="text-xs text-slate-500" data-i18n="tagline"></div>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">XP: <span id="xpValue">0</span></span>
+    <div id="langSwitch" class="flex rounded-lg overflow-hidden border border-slate-300 text-xs font-bold">
+      <button data-lang="uz" class="px-2 py-1">UZ</button>
+      <button data-lang="ru" class="px-2 py-1">RU</button>
+      <button data-lang="en" class="px-2 py-1">EN</button>
+      <button data-lang="tr" class="px-2 py-1">TR</button>
+    </div>
   </div>
 </header>
+<div class="max-w-3xl mx-auto px-4 mt-2">
+  <button id="proBtn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold active:scale-95 transition" data-i18n="pro"></button>
+</div>
 
-<main>
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap">
-      <h1>Telefon suratidan sotadigan kartochka</h1>
-      <p class="lead">Mahsulotni stol ustida suratga oling. Sotar orqa fonni olib tashlaydi, nom va afzalliklarni yozadi — Uzum uchun tayyor kartochka 1 daqiqada.</p>
-      <div class="cta">
-        <a class="btn btn-green" href="#maker">Birinchi kartochkani tekin yasash</a>
-        <span class="note">Dizayner kutish shart emas. Pastga suring — qanday ishlashini ko'rasiz.</span>
+<main class="max-w-3xl mx-auto px-4 py-4 pb-24 space-y-6">
+
+  <!-- Bosqich ko'rsatkichi -->
+  <div class="flex items-center gap-2 text-xs font-bold">
+    <div id="dot1" class="flex-1 h-1.5 rounded-full bg-indigo-600"></div>
+    <div id="dot2" class="flex-1 h-1.5 rounded-full bg-slate-300"></div>
+    <div id="dot3" class="flex-1 h-1.5 rounded-full bg-slate-300"></div>
+  </div>
+
+  <!-- ===== 1-QADAM: SHABLON ===== -->
+  <section id="s1">
+    <h2 class="text-xl font-extrabold" data-i18n="step1"></h2>
+    <p class="text-sm text-slate-500 mb-3" data-i18n="step1Sub"></p>
+    <div id="tplGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- ===== 2-QADAM: MA'LUMOTLAR ===== -->
+  <section id="s2" class="hidden-force">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xl font-extrabold" data-i18n="step2"></h2>
+      <button id="backTo1" class="text-sm text-indigo-600 font-bold" data-i18n="back"></button>
+    </div>
+    <div class="space-y-4 bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+      <div>
+        <label class="block text-sm font-bold mb-1" data-i18n="photo"></label>
+        <label for="fileInput" class="flex items-center gap-3 cursor-pointer rounded-xl border-2 border-dashed border-slate-300 p-3 active:bg-slate-50">
+          <img id="preview" class="hidden w-16 h-16 object-cover rounded-lg" alt="">
+          <span id="fileLabel" class="text-sm text-slate-600" data-i18n="pickPhoto"></span>
+        </label>
+        <input id="fileInput" type="file" accept="image/*" class="hidden">
       </div>
+      <div>
+        <label class="block text-sm font-bold mb-1" data-i18n="name"></label>
+        <input id="pName" maxlength="60" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="namePh">
+      </div>
+      <div>
+        <label id="benefitsLabel" class="block text-sm font-bold mb-1"></label>
+        <div class="space-y-2">
+          <input id="b1" maxlength="40" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="benefitPh">
+          <input id="b2" maxlength="40" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="benefitPh">
+          <input id="b3" maxlength="40" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="benefitPh">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-bold mb-1"><span data-i18n="discount"></span><span id="discReqNote" class="text-rose-600"></span></label>
+        <input id="pDisc" type="number" inputmode="numeric" min="0" max="90" placeholder="30" class="w-32 rounded-xl border border-slate-300 px-3 py-2">
+        <span class="text-sm text-slate-500">%</span>
+      </div>
+      <div>
+        <label class="block text-sm font-bold mb-1" data-i18n="sticker"></label>
+        <div id="stickerChips" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div>
+        <label class="block text-sm font-bold mb-1" data-i18n="modeTitle"></label>
+        <div id="modeChips" class="flex flex-col gap-2"></div>
+      </div>
+      <button id="createBtn" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-extrabold text-lg active:scale-95 transition" data-i18n="create"></button>
+      <div id="formError" class="text-sm text-rose-600 font-semibold hidden"></div>
     </div>
   </section>
 
-  <!-- SURIB BORILADIGAN HIKOYA -->
-  <section class="story" aria-label="Qanday ishlaydi">
-    <div class="wrap story-grid">
-      <div class="stage-col">
-        <div class="stage" id="stage" data-s="0" aria-hidden="true">
-          <div class="layer l-table"></div>
-          <div class="layer l-checker"></div>
-          <div class="layer l-card"></div>
-          <div class="shadow-blob"></div>
-          <!-- Termos (SVG) -->
-          <svg class="product" viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="body" x1="0" x2="1">
-                <stop offset="0" stop-color="#1d4e89"/><stop offset=".35" stop-color="#3f7fd0"/>
-                <stop offset=".55" stop-color="#8fc0ff"/><stop offset=".7" stop-color="#3f7fd0"/><stop offset="1" stop-color="#173f70"/>
-              </linearGradient>
-              <linearGradient id="cap" x1="0" x2="1">
-                <stop offset="0" stop-color="#1b1f22"/><stop offset=".5" stop-color="#4a5359"/><stop offset="1" stop-color="#14181a"/>
-              </linearGradient>
-            </defs>
-            <rect x="28" y="6" width="64" height="44" rx="10" fill="url(#cap)"/>
-            <rect x="24" y="44" width="72" height="12" rx="4" fill="#9aa6ad"/>
-            <path d="M18 62 Q18 54 30 54 H90 Q102 54 102 62 V278 Q102 294 86 294 H34 Q18 294 18 278 Z" fill="url(#body)"/>
-            <rect x="18" y="200" width="84" height="6" fill="rgba(255,255,255,.25)"/>
-            <circle cx="60" cy="130" r="14" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
-            <path d="M54 130 l5 5 9-10" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <div class="l-title" id="demoTitle">Termos 500 ml, 12 soat issiq</div>
-          <div class="l-pills">
-            <div class="pill"><b>✓</b>12 soat issiq saqlaydi</div>
-            <div class="pill"><b>✓</b>Zanglamaydigan po'lat</div>
-            <div class="pill"><b>✓</b>Bolalar uchun xavfsiz</div>
-          </div>
-          <div class="sticker">Hit<br>savdo</div>
-          <div class="cam"><span></span><span></span><span></span><span></span><em>Telefon surati</em></div>
-        </div>
-      </div>
-
-      <div class="steps-col">
-        <div class="step on" data-step="0">
-          <div class="n">1-qadam</div>
-          <h3>Oshxona stolida olingan oddiy surat</h3>
-          <p>Ko'pchilik sotuvchi shunday suratni yuklaydi: yog'och stol, qiyshiq burchak, soyalar. Xaridor bunday kartochkani o'tkazib yuboradi.</p>
-        </div>
-        <div class="step" data-step="1">
-          <div class="n">2-qadam</div>
-          <h3>Orqa fon o'zi olib tashlanadi</h3>
-          <p>Sotar mahsulotni ajratib oladi va tekislaydi. Surat telefoningizdan hech qayerga yuborilmaydi — hammasi shu yerda bajariladi.</p>
-        </div>
-        <div class="step" data-step="2">
-          <div class="n">3-qadam</div>
-          <h3>Rang va nom qo'shiladi</h3>
-          <p>Fon rangini tanlaysiz, mahsulot nomini yozasiz. Matn o'qiladigan kattalikda, kartochkaning eng ko'rinadigan joyida turadi.</p>
-        </div>
-        <div class="step" data-step="3">
-          <div class="n">4-qadam</div>
-          <h3>Afzalliklar — va kartochka tayyor</h3>
-          <p>Uchta asosiy afzallikni yozasiz. PNG qilib yuklab olasiz va Uzum sotuvchi kabinetiga qo'yasiz.</p>
-          <div style="margin-top:22px"><a class="btn btn-green" href="#maker">O'z suratim bilan sinab ko'rish</a></div>
-        </div>
-      </div>
+  <!-- ===== 3-QADAM: NATIJA ===== -->
+  <section id="s3" class="hidden-force">
+    <h2 class="text-xl font-extrabold mb-2" data-i18n="step3"></h2>
+    <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 max-w-sm mx-auto">
+      <canvas id="resultCanvas" width="1080" height="1440" class="rounded-xl"></canvas>
+      <div id="xpToast" class="text-center text-amber-600 font-bold text-sm mt-2"></div>
+      <button id="downloadBtn" class="mt-3 w-full py-3 rounded-xl bg-emerald-600 text-white font-extrabold active:scale-95 transition" data-i18n="download"></button>
+      <button id="againBtn" class="mt-2 w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-bold" data-i18n="again"></button>
     </div>
   </section>
 
-  <!-- KARTOCHKA YASASH -->
-  <section class="maker" id="maker">
-    <div class="wrap">
-      <div class="head">
-        <h2>Kartochkangizni hozir yasang</h2>
-        <p>Birinchi kartochka tekin. Ro'yxatdan o'tish shart emas.</p>
-      </div>
-      <div class="maker-grid">
-        <div class="panel">
-          <div class="field">
-            <span class="lbl">Mahsulot surati</span>
-            <button type="button" class="drop" id="drop"><span class="ic">📷</span><span id="dropText">Surat tanlang yoki rasmga oling</span></button>
-            <input type="file" id="file" accept="image/*">
-          </div>
-          <div class="field">
-            <label for="title">Mahsulot nomi</label>
-            <input type="text" id="title" maxlength="44" placeholder="Masalan: Bolalar termosi 500 ml">
-          </div>
-          <div class="field feats">
-            <label for="f1">Uchta afzallik</label>
-            <input type="text" id="f1" maxlength="30" placeholder="12 soat issiq saqlaydi">
-            <input type="text" id="f2" maxlength="30" placeholder="Zanglamaydigan po'lat" aria-label="Ikkinchi afzallik">
-            <input type="text" id="f3" maxlength="30" placeholder="Hajmi 500 ml" aria-label="Uchinchi afzallik">
-          </div>
-          <div class="field">
-            <span class="lbl">Fon rangi</span>
-            <div class="swatches" id="swatches"></div>
-          </div>
-          <div class="actions">
-            <button class="btn btn-green" id="make" disabled>Kartochka yasash</button>
-            <div class="bar" id="bar"><i></i></div>
-            <div class="status" id="status" role="status">Avval mahsulot suratini tanlang.</div>
-          </div>
-        </div>
-        <div class="preview">
-          <canvas id="canvas" width="1080" height="1440"></canvas>
-          <div class="empty" id="empty">Kartochka shu yerda paydo bo'ladi</div>
-          <div class="actions">
-            <button class="btn btn-ink" id="download" disabled>Kartochkani yuklab olish</button>
-          </div>
-          <p class="hint">O'lcham 1080×1440 (3:4). Uzum'ning joriy talablarini sotuvchi kabinetida tekshiring.</p>
-        </div>
-      </div>
+  <!-- ===== REFERAL ===== -->
+  <section class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4">
+    <div class="font-extrabold" data-i18n="invite"></div>
+    <div class="text-xs opacity-90 mb-3" data-i18n="inviteHint"></div>
+    <div class="flex gap-2">
+      <input id="refLink" readonly class="flex-1 min-w-0 rounded-lg px-2 py-2 text-xs text-slate-800">
+      <button id="copyRef" class="px-3 py-2 rounded-lg bg-white text-indigo-700 font-bold text-sm active:scale-95" data-i18n="copy"></button>
     </div>
   </section>
 
-  <!-- NARXLAR -->
-  <section class="prices" id="prices">
-    <div class="wrap">
-      <h2>Dizaynerdan arzon, kutish yo'q</h2>
-      <div class="price-list">
-        <div class="price-row">
-          <h3>Birinchi kartochka</h3>
-          <p>Sinab ko'ring, yoqmasa hech narsa to'lamaysiz.</p>
-          <span class="tag free">Tekin</span>
-        </div>
-        <div class="price-row">
-          <h3>10 ta kartochka</h3>
-          <p>Bir nechta mahsuloti bor yangi sotuvchilar uchun.</p>
-          <span class="tag">49 000 so'm</span>
-        </div>
-        <div class="price-row">
-          <h3>50 ta kartochka</h3>
-          <p>Assortimenti katta do'konlar uchun. Bittasi 4 000 so'mga tushadi.</p>
-          <span class="tag">199 000 so'm</span>
-        </div>
-      </div>
-      <p class="price-note">To'lov Telegram orqali: Click, Payme yoki kartaga o'tkazma.</p>
-    </div>
-  </section>
-
-  <!-- SAVOLLAR -->
-  <section class="faq">
-    <div class="wrap">
-      <h2>Ko'p beriladigan savollar</h2>
-      <div class="faq-list">
-        <details>
-          <summary>Suratlarim qayerga yuboriladi?</summary>
-          <p>Hech qayerga. Orqa fonni olib tashlash va kartochka chizish to'liq telefoningizning brauzerida bajariladi. Biz suratlaringizni ko'rmaymiz va saqlamaymiz.</p>
-        </details>
-        <details>
-          <summary>Nega birinchi marta sekin ishlaydi?</summary>
-          <p>Birinchi marta telefon orqa fonni ajratadigan modelni yuklab oladi (bir necha o'n MB). Bu 10–30 soniya oladi. Keyingi safar model telefonda saqlanib qoladi va tez ishlaydi. Wi-Fi'da ochsangiz yaxshiroq.</p>
-        </details>
-        <details>
-          <summary>Qanday surat yaxshi natija beradi?</summary>
-          <p>Mahsulot to'liq kadrda bo'lsin, yorug' joyda, orqasida bir xil rangli fon bo'lsa yanada yaxshi. Juda qorong'i yoki xira suratlarda chegara notekis chiqishi mumkin.</p>
-        </details>
-        <details>
-          <summary>Kartochka Uzum talablariga mos keladimi?</summary>
-          <p>Kartochka 1080×1440 (3:4) o'lchamda, PNG formatida chiqadi. Uzum talablari o'zgarib turadi, shuning uchun yuklashdan oldin sotuvchi kabinetidagi qoidalarni tekshiring.</p>
-        </details>
-        <details>
-          <summary>Qanday to'layman?</summary>
-          <p>Telegramda bizga yozing, Click, Payme yoki kartaga o'tkazma orqali to'laysiz. To'lovdan keyin kartochkalar soni hisobingizga qo'shiladi.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="final">
-    <div class="wrap">
-      <h2>Bitta mahsulotdan boshlang</h2>
-      <p>Eng ko'p sotiladigan mahsulotingizni suratga oling va kartochkasini yangilang. Farqni birinchi haftada ko'rasiz.</p>
-      <div class="cta">
-        <a class="btn btn-green" href="#maker">Tekin kartochka yasash</a>
-        <a class="btn btn-ink" id="tgLink" href="#" target="_blank" rel="noopener">Telegramda yozish</a>
-      </div>
-    </div>
+  <!-- ===== LEADERBOARD ===== -->
+  <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+    <h3 class="font-extrabold mb-1" data-i18n="lb"></h3>
+    <p class="text-[11px] text-slate-400 mb-2" data-i18n="lbNote"></p>
+    <ol id="lbList" class="space-y-1 text-sm"></ol>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© <span id="year"></span> <span class="brand">Sotar</span></span>
-    <span>Uzum Market'ning rasmiy xizmati emas</span>
+<!-- ================= PROGRESS OVERLAY ================= -->
+<div id="progressOverlay" class="hidden-force fixed inset-0 z-[60] bg-slate-900/70 flex items-center justify-center p-6">
+  <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl">
+    <div id="progressText" class="font-bold text-slate-800 mb-3 text-center"></div>
+    <div class="h-3 bg-slate-200 rounded-full overflow-hidden">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-200" style="width:0%"></div>
+    </div>
   </div>
-</footer>
+</div>
 
-<script type="module">
-/* =========================================================
-   SOZLAMALAR — faqat shu yerni o'zgartirasiz
-   ========================================================= */
-const BRAND = 'Sotar';                 // sayt nomi
-const TELEGRAM_USERNAME = '';          // masalan: 'sotar_admin' (@ belgisisiz)
+<!-- ================= RO'YXATDAN O'TISH / TARIF MODALI ================= -->
+<div id="regModal" class="hidden-force fixed inset-0 z-[70] bg-slate-900/70 flex items-end sm:items-center justify-center">
+  <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto">
+    <div class="flex items-start justify-between">
+      <h3 class="text-lg font-extrabold" data-i18n="regTitle"></h3>
+      <button id="regClose" class="text-slate-400 text-2xl leading-none" aria-label="close">&times;</button>
+    </div>
+    <p id="regSub" class="text-sm text-slate-500 mb-3"></p>
+    <div class="space-y-3">
+      <input id="regName" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="regName">
+      <input id="regContact" class="w-full rounded-xl border border-slate-300 px-3 py-2" data-i18n-ph="regContact">
+      <div class="text-sm font-bold" data-i18n="regPlan"></div>
+      <div id="planList" class="space-y-2"></div>
+      <button id="regSubmit" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-extrabold" data-i18n="regSubmit"></button>
+      <div id="regError" class="text-sm text-rose-600 font-semibold hidden"></div>
+    </div>
+  </div>
+</div>
 
-/* --------------------------------------------------------- */
-const $ = id => document.getElementById(id);
-document.querySelectorAll('.brand').forEach(e => e.textContent = BRAND);
-$('year').textContent = new Date().getFullYear();
-if (TELEGRAM_USERNAME) $('tgLink').href = 'https://t.me/' + TELEGRAM_USERNAME;
-else $('tgLink').style.display = 'none';
+<script>
+"use strict";
 
-/* ---------- 1. Surib boriladigan hikoya ---------- */
-const stage = $('stage');
-const steps = [...document.querySelectorAll('.step')];
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      steps.forEach(s => s.classList.toggle('on', s === e.target));
-      stage.dataset.s = e.target.dataset.step;
-    }
-  });
-}, { rootMargin: matchMedia('(min-width:900px)').matches ? '-45% 0px -45% 0px' : '-72% 0px -20% 0px' });
-steps.forEach(s => io.observe(s));
-
-/* ---------- 2. Kartochka yasash ---------- */
-const LIB_URLS = [
-  'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm',
-  'https://esm.sh/@imgly/background-removal@1.7.0'
-];
-const THEMES = [
-  { name:'Yashil',  a:'#2fa57c', b:'#0B5A40', title:'#ffffff', pill:'#ffffff', pillText:'#0B5A40', mark:'#12805C' },
-  { name:'Sariq',   a:'#FFE27A', b:'#F5B800', title:'#1A2B24', pill:'#1A2B24', pillText:'#ffffff', mark:'#F5B800' },
-  { name:'Oq',      a:'#ffffff', b:'#E3E8E4', title:'#1A2B24', pill:'#12805C', pillText:'#ffffff', mark:'#ffffff' },
-  { name:'Qora',    a:'#3a4d45', b:'#121d18', title:'#ffffff', pill:'#FFD23F', pillText:'#1A2B24', mark:'#1A2B24' },
-];
-const canvas = $('canvas'), ctx = canvas.getContext('2d');
-let theme = THEMES[0], file = null, cutout = null, cutoutFor = null, lib = null, fallback = false;
-
-THEMES.forEach((t, i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'sw'; b.title = t.name; b.setAttribute('aria-label', t.name + ' fon');
-  b.style.background = `linear-gradient(160deg, ${t.a}, ${t.b})`;
-  b.setAttribute('aria-pressed', i === 0);
-  b.onclick = () => {
-    document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', false));
-    b.setAttribute('aria-pressed', true); theme = t; if (cutout) draw();
-  };
-  $('swatches').appendChild(b);
-});
-
-function status(t, err = false) { $('status').textContent = t; $('status').classList.toggle('err', err); }
-function progress(p) { $('bar').style.display = p == null ? 'none' : 'block'; $('bar').firstElementChild.style.width = (p || 0) + '%'; }
-
-$('drop').onclick = () => $('file').click();
-$('file').onchange = e => {
-  file = e.target.files[0] || null;
-  if (!file) return;
-  $('drop').classList.add('has');
-  $('dropText').textContent = file.name + ' — almashtirish uchun bosing';
-  $('make').disabled = false;
-  status('Nom va afzalliklarni yozing, keyin "Kartochka yasash"ni bosing.');
+/* =====================================================================
+   SOZLAMALAR
+   ===================================================================== */
+const CONFIG = {
+  TRIAL_DAYS: 3,                 // bepul sinov (72 soat)
+  MAX_SIDE: 900,                 // AI/fonni olib tashlashdan oldingi maksimal o'lcham
+  OUT_W: 1080, OUT_H: 1440,      // natija o'lchami (3:4)
+  XP_PER_CARD: 10,
+  API_BASE: "",                  // Backend manzili (masalan "https://api.sotar.uz"). Bo'sh bo'lsa — faqat brauzerda saqlanadi.
+  // DIQQAT: narxlar namunaviy (placeholder). O'zingizning haqiqiy narxlaringizni qo'ying.
+  TARIFFS: [
+    { id: "start", price: "49 000", labelKey: "planStart" },
+    { id: "pro",   price: "99 000", labelKey: "planPro" },
+    { id: "biz",   price: "249 000", labelKey: "planBiz" }
+  ]
 };
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
-async function loadLib() {
-  if (lib) return lib;
-  for (const u of LIB_URLS) { try { lib = await import(u); return lib; } catch (e) { console.warn(u, e); } }
-  throw new Error('lib');
+/* =====================================================================
+   TARJIMALAR (UZ / RU / EN / TR)
+   ===================================================================== */
+const I18N = {
+  uz: {
+    timerLabel: "Bepul sinov tugashiga qolgan vaqt", timerDone: "Bepul sinov tugadi",
+    tagline: "Telefon suratidan 1 daqiqada marketpleys kartochkasi",
+    step1: "1. Shablon tanlang", step1Sub: "Mahsulotingizga mos uslubni tanlang",
+    step2: "2. Ma'lumotlarni kiriting", step3: "3. Tayyor kartochka",
+    tpl_minimal: "Minimalist oq", tpl_minimal_d: "Toza va sodda, har qanday mahsulotga mos",
+    tpl_sale: "Yorqin chegirma", tpl_sale_d: "Chegirma va aksiyalar uchun",
+    tpl_premium: "Premium qora-oltin", tpl_premium_d: "Qimmat va sifatli mahsulotlar uchun",
+    tpl_eco: "Ekologik yashil", tpl_eco_d: "Tabiiy va organik mahsulotlar",
+    tpl_tech: "Texnika/Gadjetlar", tpl_tech_d: "Elektronika va aksessuarlar",
+    photo: "Mahsulot rasmi", pickPhoto: "Rasm tanlang yoki suratga oling", fileChosen: "Tanlandi",
+    name: "Mahsulot nomi", namePh: "Masalan: Simsiz quloqchin X5",
+    benefits: "3 ta asosiy afzalligi", benefitsTech: "3 ta asosiy xususiyati", benefitsEco: "3 ta foydali jihati",
+    benefitPh: "Afzallik",
+    discount: "Chegirma foizi", discReq: " (bu shablon uchun kerak)",
+    sticker: "Stiker", stNone: "Yo'q", stHit: "HIT SAVDO", stNew: "YANGI", stGift: "SOVG'A BOR",
+    modeTitle: "Fonni olib tashlash usuli",
+    modeFast: "Tezkor (yengil, oddiy fonli rasm uchun)",
+    modeAi: "Aniq AI (sekinroq, ko'proq xotira talab qiladi)",
+    create: "Kartochka yasash", back: "← Orqaga",
+    prep: "Rasm tayyorlanmoqda", bg: "Fon tozalanmoqda", draw: "Kartochka chizilmoqda",
+    download: "PNG yuklab olish", again: "Yangi kartochka yasash",
+    xpGot: "+10 XP qo'lga kiritildi!",
+    lb: "Haftalik faol sotuvchilar reytingi", lbYou: "Siz",
+    lbNote: "Namuna ma'lumotlar. Haqiqiy reyting server ulanganda ishlaydi.",
+    invite: "Do'stni taklif qilish", inviteHint: "Har bir do'st uchun tekin vaqtingizga +1 kun qo'shiladi",
+    copy: "Nusxalash", copied: "Nusxalandi!",
+    pro: "Pro tarifga o'tish",
+    regTitle: "Ro'yxatdan o'tish va tarif tanlash",
+    regSubExpired: "Bepul davr tugadi. Davom etish uchun ma'lumotlaringizni qoldiring.",
+    regSubOpen: "Pro tarifga o'tish uchun ma'lumotlaringizni qoldiring.",
+    regName: "Ism", regContact: "Telefon raqam yoki Telegram username",
+    regPlan: "Tarifni tanlang", regSubmit: "Davom etish", perMonth: "so'm/oy",
+    planStart: "Start — 100 ta kartochka", planPro: "Pro — 500 ta kartochka", planBiz: "Biznes — cheksiz",
+    errPhoto: "Mahsulot rasmini tanlang", errName: "Mahsulot nomini yozing",
+    errDisc: "Bu shablon uchun chegirma foizini kiriting",
+    errFail: "Xatolik yuz berdi. Qayta urinib ko'ring.", errReg: "Ism va kontaktni kiriting",
+    aiFallback: "AI model yuklanmadi, tezkor usulga o'tildi"
+  },
+  ru: {
+    timerLabel: "До конца бесплатного периода", timerDone: "Бесплатный период закончился",
+    tagline: "Карточка товара для маркетплейса из фото за 1 минуту",
+    step1: "1. Выберите шаблон", step1Sub: "Выберите стиль, подходящий вашему товару",
+    step2: "2. Введите данные", step3: "3. Готовая карточка",
+    tpl_minimal: "Минимализм (белый)", tpl_minimal_d: "Чисто и просто, подходит любому товару",
+    tpl_sale: "Яркая скидка", tpl_sale_d: "Для скидок и акций",
+    tpl_premium: "Премиум чёрно-золотой", tpl_premium_d: "Для дорогих и качественных товаров",
+    tpl_eco: "Эко зелёный", tpl_eco_d: "Натуральные и органические товары",
+    tpl_tech: "Техника/Гаджеты", tpl_tech_d: "Электроника и аксессуары",
+    photo: "Фото товара", pickPhoto: "Выберите фото или снимите", fileChosen: "Выбрано",
+    name: "Название товара", namePh: "Например: Беспроводные наушники X5",
+    benefits: "3 главных преимущества", benefitsTech: "3 главные характеристики", benefitsEco: "3 полезных свойства",
+    benefitPh: "Преимущество",
+    discount: "Процент скидки", discReq: " (нужно для этого шаблона)",
+    sticker: "Стикер", stNone: "Нет", stHit: "ХИТ ПРОДАЖ", stNew: "НОВИНКА", stGift: "ЕСТЬ ПОДАРОК",
+    modeTitle: "Способ удаления фона",
+    modeFast: "Быстрый (лёгкий, для простого фона)",
+    modeAi: "Точный ИИ (медленнее, нужно больше памяти)",
+    create: "Создать карточку", back: "← Назад",
+    prep: "Подготовка фото", bg: "Удаление фона", draw: "Рисуем карточку",
+    download: "Скачать PNG", again: "Создать новую карточку",
+    xpGot: "+10 XP получено!",
+    lb: "Рейтинг активных продавцов недели", lbYou: "Вы",
+    lbNote: "Примерные данные. Реальный рейтинг заработает после подключения сервера.",
+    invite: "Пригласить друга", inviteHint: "За каждого друга +1 день к вашему бесплатному периоду",
+    copy: "Копировать", copied: "Скопировано!",
+    pro: "Перейти на Pro",
+    regTitle: "Регистрация и выбор тарифа",
+    regSubExpired: "Бесплатный период закончился. Оставьте данные, чтобы продолжить.",
+    regSubOpen: "Оставьте данные для перехода на Pro.",
+    regName: "Имя", regContact: "Телефон или Telegram username",
+    regPlan: "Выберите тариф", regSubmit: "Продолжить", perMonth: "сум/мес",
+    planStart: "Start — 100 карточек", planPro: "Pro — 500 карточек", planBiz: "Бизнес — безлимит",
+    errPhoto: "Выберите фото товара", errName: "Введите название товара",
+    errDisc: "Для этого шаблона укажите процент скидки",
+    errFail: "Произошла ошибка. Попробуйте ещё раз.", errReg: "Введите имя и контакт",
+    aiFallback: "ИИ-модель не загрузилась, использован быстрый способ"
+  },
+  en: {
+    timerLabel: "Free trial ends in", timerDone: "Free trial has ended",
+    tagline: "Marketplace product card from a phone photo in 1 minute",
+    step1: "1. Pick a template", step1Sub: "Choose the style that fits your product",
+    step2: "2. Enter details", step3: "3. Your card is ready",
+    tpl_minimal: "Minimal white", tpl_minimal_d: "Clean and simple, fits any product",
+    tpl_sale: "Bright sale", tpl_sale_d: "For discounts and promotions",
+    tpl_premium: "Premium black & gold", tpl_premium_d: "For high-end, quality products",
+    tpl_eco: "Eco green", tpl_eco_d: "Natural and organic products",
+    tpl_tech: "Tech / Gadgets", tpl_tech_d: "Electronics and accessories",
+    photo: "Product photo", pickPhoto: "Choose a photo or take one", fileChosen: "Selected",
+    name: "Product name", namePh: "e.g. Wireless earbuds X5",
+    benefits: "3 key benefits", benefitsTech: "3 key specs", benefitsEco: "3 key qualities",
+    benefitPh: "Benefit",
+    discount: "Discount percent", discReq: " (needed for this template)",
+    sticker: "Sticker", stNone: "None", stHit: "BESTSELLER", stNew: "NEW", stGift: "GIFT INCLUDED",
+    modeTitle: "Background removal mode",
+    modeFast: "Fast (light, for plain backgrounds)",
+    modeAi: "Accurate AI (slower, uses more memory)",
+    create: "Create card", back: "← Back",
+    prep: "Preparing image", bg: "Removing background", draw: "Drawing card",
+    download: "Download PNG", again: "Create another card",
+    xpGot: "+10 XP earned!",
+    lb: "Weekly top sellers", lbYou: "You",
+    lbNote: "Sample data. A real leaderboard needs a server connection.",
+    invite: "Invite a friend", inviteHint: "+1 day added to your free trial for every friend",
+    copy: "Copy", copied: "Copied!",
+    pro: "Upgrade to Pro",
+    regTitle: "Sign up and choose a plan",
+    regSubExpired: "Your free trial has ended. Leave your details to continue.",
+    regSubOpen: "Leave your details to upgrade to Pro.",
+    regName: "Name", regContact: "Phone number or Telegram username",
+    regPlan: "Choose a plan", regSubmit: "Continue", perMonth: "UZS/mo",
+    planStart: "Start — 100 cards", planPro: "Pro — 500 cards", planBiz: "Business — unlimited",
+    errPhoto: "Please choose a product photo", errName: "Please enter the product name",
+    errDisc: "Please enter a discount percent for this template",
+    errFail: "Something went wrong. Please try again.", errReg: "Please enter your name and contact",
+    aiFallback: "AI model failed to load, switched to fast mode"
+  },
+  tr: {
+    timerLabel: "Ücretsiz deneme bitimine kalan süre", timerDone: "Ücretsiz deneme sona erdi",
+    tagline: "Telefon fotoğrafından 1 dakikada pazaryeri ürün kartı",
+    step1: "1. Şablon seçin", step1Sub: "Ürününüze uygun stili seçin",
+    step2: "2. Bilgileri girin", step3: "3. Kartınız hazır",
+    tpl_minimal: "Minimalist beyaz", tpl_minimal_d: "Sade ve temiz, her ürüne uygun",
+    tpl_sale: "Canlı indirim", tpl_sale_d: "İndirim ve kampanyalar için",
+    tpl_premium: "Premium siyah-altın", tpl_premium_d: "Değerli ve kaliteli ürünler için",
+    tpl_eco: "Ekolojik yeşil", tpl_eco_d: "Doğal ve organik ürünler",
+    tpl_tech: "Teknoloji/Gadget", tpl_tech_d: "Elektronik ve aksesuarlar",
+    photo: "Ürün fotoğrafı", pickPhoto: "Fotoğraf seçin veya çekin", fileChosen: "Seçildi",
+    name: "Ürün adı", namePh: "Örn: Kablosuz kulaklık X5",
+    benefits: "3 temel avantaj", benefitsTech: "3 temel özellik", benefitsEco: "3 faydalı yön",
+    benefitPh: "Avantaj",
+    discount: "İndirim yüzdesi", discReq: " (bu şablon için gerekli)",
+    sticker: "Etiket", stNone: "Yok", stHit: "ÇOK SATAN", stNew: "YENİ", stGift: "HEDİYE VAR",
+    modeTitle: "Arka plan kaldırma yöntemi",
+    modeFast: "Hızlı (hafif, sade arka plan için)",
+    modeAi: "Hassas YZ (daha yavaş, daha çok bellek)",
+    create: "Kart oluştur", back: "← Geri",
+    prep: "Görsel hazırlanıyor", bg: "Arka plan temizleniyor", draw: "Kart çiziliyor",
+    download: "PNG indir", again: "Yeni kart oluştur",
+    xpGot: "+10 XP kazandınız!",
+    lb: "Haftalık aktif satıcılar sıralaması", lbYou: "Siz",
+    lbNote: "Örnek veriler. Gerçek sıralama sunucu bağlanınca çalışır.",
+    invite: "Arkadaşını davet et", inviteHint: "Her arkadaş için ücretsiz sürenize +1 gün eklenir",
+    copy: "Kopyala", copied: "Kopyalandı!",
+    pro: "Pro'ya geç",
+    regTitle: "Kayıt ol ve paket seç",
+    regSubExpired: "Ücretsiz süre bitti. Devam etmek için bilgilerinizi bırakın.",
+    regSubOpen: "Pro'ya geçmek için bilgilerinizi bırakın.",
+    regName: "Ad", regContact: "Telefon numarası veya Telegram kullanıcı adı",
+    regPlan: "Paket seçin", regSubmit: "Devam et", perMonth: "UZS/ay",
+    planStart: "Start — 100 kart", planPro: "Pro — 500 kart", planBiz: "Business — sınırsız",
+    errPhoto: "Lütfen ürün fotoğrafı seçin", errName: "Lütfen ürün adını yazın",
+    errDisc: "Bu şablon için indirim yüzdesini girin",
+    errFail: "Bir hata oluştu. Lütfen tekrar deneyin.", errReg: "Ad ve iletişim bilgisi girin",
+    aiFallback: "YZ modeli yüklenemedi, hızlı yönteme geçildi"
+  }
+};
+const TIMER_UNITS = { uz: ["s","d","s","ms"], ru: ["ч","м","с","мс"], en: ["h","m","s","ms"], tr: ["sa","dk","sn","ms"] };
+
+/* =====================================================================
+   SHABLONLAR
+   ===================================================================== */
+const TEMPLATES = [
+  { id:"minimal", grad:["#ffffff","#e2e8f0"], text:"#0f172a", accent:"#2563eb", pillBg:"#ffffff", pillText:"#0f172a",
+    discBg:"#2563eb", discText:"#ffffff", stBg:"#0f172a", stText:"#ffffff", discReq:false, benefitsKey:"benefits", grid:false },
+  { id:"sale", grad:["#ef4444","#f97316"], text:"#ffffff", accent:"#fde047", pillBg:"rgba(255,255,255,0.95)", pillText:"#7c2d12",
+    discBg:"#fde047", discText:"#b91c1c", stBg:"#111827", stText:"#fde047", discReq:true, benefitsKey:"benefits", grid:false },
+  { id:"premium", grad:["#0a0a0a","#292524"], text:"#f5e6b3", accent:"#d4af37", pillBg:"rgba(212,175,55,0.14)", pillText:"#f5e6b3",
+    discBg:"#d4af37", discText:"#0a0a0a", stBg:"#d4af37", stText:"#0a0a0a", discReq:false, benefitsKey:"benefits", grid:false },
+  { id:"eco", grad:["#ecfdf5","#bbf7d0"], text:"#14532d", accent:"#16a34a", pillBg:"rgba(255,255,255,0.85)", pillText:"#14532d",
+    discBg:"#16a34a", discText:"#ffffff", stBg:"#14532d", stText:"#dcfce7", discReq:false, benefitsKey:"benefitsEco", grid:false },
+  { id:"tech", grad:["#0f172a","#312e81"], text:"#e0f2fe", accent:"#22d3ee", pillBg:"rgba(34,211,238,0.12)", pillText:"#e0f2fe",
+    discBg:"#22d3ee", discText:"#0f172a", stBg:"#a78bfa", stText:"#0f172a", discReq:false, benefitsKey:"benefitsTech", grid:true }
+];
+const STICKERS = [ {id:"none", key:"stNone"}, {id:"hit", key:"stHit"}, {id:"new", key:"stNew"}, {id:"gift", key:"stGift"} ];
+
+/* =====================================================================
+   HOLAT va YORDAMCHILAR
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+};
+const state = {
+  lang: "uz", tplId: "minimal", sticker: "none", mode: "fast",
+  file: null, cutout: null, worker: null, workerUrl: null, busy: false
+};
+const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.uz[k] || k;
+
+function pad(n, l) { return String(n).padStart(l, "0"); }
+function showStep(n) {
+  ["s1","s2","s3"].forEach((id, i) => $(id).classList.toggle("hidden-force", i + 1 !== n));
+  ["dot1","dot2","dot3"].forEach((id, i) => {
+    $(id).className = "flex-1 h-1.5 rounded-full " + (i + 1 <= n ? "bg-indigo-600" : "bg-slate-300");
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function makeCutout(f) {
-  try {
-    const { removeBackground } = await loadLib();
-    const blob = await removeBackground(f, {
-      model: 'isnet_quint8',
-      progress: (key, cur, total) => {
-        if (key.startsWith('fetch') && total) { progress(cur / total * 100); status('Birinchi marta model yuklanmoqda… keyingi safar tez bo\'ladi'); }
-        else { progress(null); status('Orqa fon olib tashlanmoqda…'); }
+/* =====================================================================
+   3 KUNLIK TEKIN DAVR — MILLISEKUNDLI TAYMER
+   ===================================================================== */
+function initTrial() {
+  const params = new URLSearchParams(location.search);
+  const first = !store.get("sotar_start");
+  if (first) {
+    store.set("sotar_start", Date.now());
+    const ref = params.get("ref");
+    if (ref) { store.set("sotar_ref_by", ref); reportReferral(ref); }
+  }
+  if (!store.get("sotar_code")) store.set("sotar_code", Math.random().toString(36).slice(2, 8));
+}
+function trialEnd() {
+  const start = Number(store.get("sotar_start", Date.now()));
+  const bonus = Number(store.get("sotar_bonus_days", 0));
+  return start + (CONFIG.TRIAL_DAYS + bonus) * DAY_MS;
+}
+function remainingMs() { return Math.max(0, trialEnd() - Date.now()); }
+function isPro() { return !!store.get("sotar_plan"); }
+function canUse() { return isPro() || remainingMs() > 0; }
+
+function tickTimer() {
+  const el = $("timer");
+  if (isPro()) {
+    el.textContent = "PRO ✓";
+    $("timerLabel").textContent = "";
+  } else {
+    const ms = remainingMs();
+    if (ms <= 0) {
+      el.textContent = "00 : 00 : 00 : 000";
+      $("timerLabel").textContent = t("timerDone");
+    } else {
+      const u = TIMER_UNITS[state.lang];
+      const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, mm = ms % 1000;
+      el.textContent = pad(h, 2) + u[0] + " : " + pad(m, 2) + u[1] + " : " + pad(s, 2) + u[2] + " : " + pad(mm, 3) + u[3];
+      $("timerLabel").textContent = t("timerLabel");
+    }
+  }
+  requestAnimationFrame(tickTimer);
+}
+
+/* =====================================================================
+   REFERAL
+   =====================================================================
+   Do'st havolasi orqali kirganda do'stga bonus beriladi — lekin TAKLIF QILGAN
+   odamning vaqtiga +1 kun qo'shish faqat server orqali mumkin (brauzer boshqa
+   odamning localStorage'iga yoza olmaydi). Shuning uchun reportReferral()
+   backendga xabar yuboradi. Server javobida "bonus_days" qaytarilsa, u
+   syncBonus() orqali qo'llanadi. Backend bo'lmasa, test uchun konsolda:
+   SotarDebug.addBonusDay()
+   ===================================================================== */
+function myRefLink() { return location.origin + location.pathname + "?ref=" + store.get("sotar_code"); }
+function reportReferral(refCode) {
+  if (!CONFIG.API_BASE) return;
+  fetch(CONFIG.API_BASE + "/referral", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: refCode, newUser: store.get("sotar_code") })
+  }).catch(() => {});
+}
+function syncBonus() {
+  if (!CONFIG.API_BASE) return;
+  fetch(CONFIG.API_BASE + "/bonus?code=" + encodeURIComponent(store.get("sotar_code")))
+    .then(r => r.json())
+    .then(j => { if (typeof j.bonus_days === "number") store.set("sotar_bonus_days", j.bonus_days); })
+    .catch(() => {});
+}
+window.SotarDebug = { addBonusDay() { store.set("sotar_bonus_days", Number(store.get("sotar_bonus_days", 0)) + 1); } };
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise((res) => {
+    const inp = $("refLink"); inp.focus(); inp.select(); inp.setSelectionRange(0, 9999);
+    try { document.execCommand("copy"); } catch (e) {}
+    res();
+  });
+}
+
+/* =====================================================================
+   XP va LEADERBOARD
+   ===================================================================== */
+function weekKey() {
+  const d = new Date(), y = d.getFullYear();
+  const day = Math.floor((d - new Date(y, 0, 1)) / DAY_MS);
+  return y + "-w" + Math.floor(day / 7);
+}
+function getXP() {
+  if (store.get("sotar_week") !== weekKey()) { store.set("sotar_week", weekKey()); store.set("sotar_xp", 0); }
+  return Number(store.get("sotar_xp", 0));
+}
+function addXP(n) { store.set("sotar_xp", getXP() + n); renderXP(); }
+function renderXP() { $("xpValue").textContent = getXP(); renderLeaderboard(); }
+function renderLeaderboard() {
+  const sample = [["Aziza_Uzum", 240], ["Bekzod.shop", 190], ["Madina", 160], ["TechUz", 120], ["Sardor", 90]];
+  sample.push([t("lbYou"), getXP(), true]);
+  sample.sort((a, b) => b[1] - a[1]);
+  $("lbList").innerHTML = sample.map((r, i) =>
+    '<li class="flex items-center justify-between rounded-lg px-3 py-2 ' + (r[2] ? "bg-indigo-50 font-extrabold text-indigo-700" : "bg-slate-50") + '">' +
+    '<span>' + (i + 1) + '. ' + r[0] + '</span><span>' + r[1] + ' XP</span></li>').join("");
+}
+
+/* =====================================================================
+   TIL / UI RENDER
+   ===================================================================== */
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("#langSwitch button").forEach(b => {
+    const on = b.dataset.lang === state.lang;
+    b.className = "px-2 py-1 " + (on ? "bg-indigo-600 text-white" : "bg-white text-slate-700");
+  });
+  renderTemplates(); renderStickers(); renderModes(); renderPlans(); renderXP();
+  updateFormForTemplate();
+  if (state.file) $("fileLabel").textContent = t("fileChosen") + ": " + state.file.name;
+  const open = !$("regModal").classList.contains("hidden-force");
+  if (open) $("regSub").textContent = canUse() ? t("regSubOpen") : t("regSubExpired");
+}
+function renderTemplates() {
+  $("tplGrid").innerHTML = TEMPLATES.map(tp =>
+    '<button data-tpl="' + tp.id + '" class="tpl-card text-left rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm active:scale-95 transition ' + (tp.id === state.tplId ? "selected" : "") + '">' +
+    '<div class="h-28 flex items-center justify-center" style="background:linear-gradient(135deg,' + tp.grad[0] + ',' + tp.grad[1] + ')">' +
+    '<div class="w-12 h-12 rounded-xl shadow-lg" style="background:' + tp.accent + '"></div></div>' +
+    '<div class="p-2"><div class="text-sm font-extrabold">' + t("tpl_" + tp.id) + '</div>' +
+    '<div class="text-[11px] text-slate-500 leading-tight">' + t("tpl_" + tp.id + "_d") + '</div></div></button>').join("");
+}
+function renderStickers() {
+  $("stickerChips").innerHTML = STICKERS.map(s =>
+    '<label class="chip cursor-pointer"><input type="radio" name="sticker" value="' + s.id + '" class="hidden" ' + (s.id === state.sticker ? "checked" : "") + '>' +
+    '<span class="inline-block px-3 py-1.5 rounded-full border border-slate-300 text-sm font-bold">' + t(s.key) + '</span></label>').join("");
+}
+function renderModes() {
+  $("modeChips").innerHTML = [["fast", "modeFast"], ["ai", "modeAi"]].map(m =>
+    '<label class="chip cursor-pointer block"><input type="radio" name="mode" value="' + m[0] + '" class="hidden" ' + (m[0] === state.mode ? "checked" : "") + '>' +
+    '<span class="block px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold">' + t(m[1]) + '</span></label>').join("");
+}
+function renderPlans() {
+  const sel = (document.querySelector('input[name="plan"]:checked') || {}).value || "pro";
+  $("planList").innerHTML = CONFIG.TARIFFS.map(p =>
+    '<label class="chip cursor-pointer block"><input type="radio" name="plan" value="' + p.id + '" class="hidden" ' + (p.id === sel ? "checked" : "") + '>' +
+    '<span class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold"><span>' + t(p.labelKey) + '</span><span>' + p.price + ' ' + t("perMonth") + '</span></span></label>').join("");
+}
+function currentTpl() { return TEMPLATES.find(x => x.id === state.tplId) || TEMPLATES[0]; }
+function updateFormForTemplate() {
+  const tp = currentTpl();
+  $("benefitsLabel").textContent = t(tp.benefitsKey);
+  $("discReqNote").textContent = tp.discReq ? t("discReq") : "";
+}
+function showFormError(msg) { const e = $("formError"); e.textContent = msg; e.classList.remove("hidden"); }
+function clearFormError() { $("formError").classList.add("hidden"); }
+
+/* =====================================================================
+   PROGRESS
+   ===================================================================== */
+function setProgress(stageKey, pct) {
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  $("progressText").textContent = t(stageKey) + " " + pct + "%...";
+  $("progressBar").style.width = pct + "%";
+}
+function showProgress(on) { $("progressOverlay").classList.toggle("hidden-force", !on); }
+
+/* =====================================================================
+   WEB WORKER — FONNI OLIB TASHLASH (UI qotmaydi)
+   ===================================================================== */
+function workerMain() {
+  self.onmessage = async function (e) {
+    const d = e.data;
+    try {
+      let res = null;
+      if (d.mode === "ai") {
+        try { res = await aiRemove(new Uint8ClampedArray(d.buffer), d.width, d.height); }
+        catch (err) { self.postMessage({ type: "info", msg: "ai-failed" }); }
       }
+      if (!res) res = fastRemove(new Uint8ClampedArray(d.buffer), d.width, d.height);
+      const bbox = bounds(res, d.width, d.height);
+      self.postMessage({ type: "done", width: d.width, height: d.height, buffer: res.buffer, bbox: bbox }, [res.buffer]);
+    } catch (err) {
+      self.postMessage({ type: "error", msg: String(err && err.message || err) });
+    }
+  };
+  function prog(p) { self.postMessage({ type: "progress", pct: p }); }
+
+  // --- Aniq AI usul (@imgly/background-removal). Muvaffaqiyatsiz bo'lsa tezkor usulga o'tadi.
+  async function aiRemove(data, w, h) {
+    const off = new OffscreenCanvas(w, h);
+    off.getContext("2d").putImageData(new ImageData(data, w, h), 0, 0);
+    const blob = await off.convertToBlob({ type: "image/png" });
+    const mod = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+    const fn = mod.removeBackground || mod.default;
+    const out = await fn(blob, {
+      progress: function (key, cur, total) { prog(Math.min(92, Math.round(5 + 87 * cur / Math.max(total, 1)))); }
     });
-    fallback = false;
-    return await createImageBitmap(blob);
-  } catch (e) {
-    console.error(e); fallback = true;
-    return await createImageBitmap(f);
+    const bmp = await createImageBitmap(out);
+    const oc = new OffscreenCanvas(w, h), ctx = oc.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    return ctx.getImageData(0, 0, w, h).data;
+  }
+
+  // --- Tezkor usul: chetdagi fon rangidan "flood fill" + yumshatish
+  function fastRemove(d, w, h) {
+    const n = w * h;
+    const rs = [], gs = [], bs = [];
+    const step = Math.max(1, Math.floor(Math.max(w, h) / 200));
+    function sample(x, y) { const p = (y * w + x) * 4; rs.push(d[p]); gs.push(d[p + 1]); bs.push(d[p + 2]); }
+    for (let x = 0; x < w; x += step) { sample(x, 0); sample(x, h - 1); }
+    for (let y = 0; y < h; y += step) { sample(0, y); sample(w - 1, y); }
+    function median(a) { a.sort(function (x, y) { return x - y; }); return a[a.length >> 1]; }
+    const mr = median(rs.slice()), mg = median(gs.slice()), mb = median(bs.slice());
+    let dev = 0;
+    for (let i = 0; i < rs.length; i++) {
+      dev += Math.abs(rs[i] - mr) + Math.abs(gs[i] - mg) + Math.abs(bs[i] - mb);
+    }
+    dev = dev / rs.length / 3;
+    const thr = Math.max(30, Math.min(85, dev * 2.5 + 28));
+    const thr2 = thr * thr;
+    prog(15);
+
+    const bg = new Uint8Array(n);
+    const queue = new Int32Array(n);
+    let head = 0, tail = 0;
+    function push(i) {
+      if (bg[i]) return;
+      const p = i * 4, dr = d[p] - mr, dg = d[p + 1] - mg, db = d[p + 2] - mb;
+      if (dr * dr + dg * dg + db * db <= thr2) { bg[i] = 1; queue[tail++] = i; }
+    }
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (head < tail) {
+      const i = queue[head++], x = i % w, y = (i / w) | 0;
+      if (x > 0) push(i - 1);
+      if (x < w - 1) push(i + 1);
+      if (y > 0) push(i - w);
+      if (y < h - 1) push(i + w);
+      if ((head & 0x3FFFF) === 0) prog(15 + Math.round(55 * head / n));
+    }
+    prog(75);
+
+    // Alfa kanal: fon = 0, obyekt = 255, so'ng 3x3 yumshatish
+    const a = new Uint8Array(n);
+    for (let i = 0; i < n; i++) a[i] = bg[i] ? 0 : 255;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (a[i] === 0) {
+          // fon piksellarini faqat obyekt yonida yumshatamiz
+          let near = false;
+          if (x > 0 && a[i - 1] === 255) near = true;
+          else if (x < w - 1 && a[i + 1] === 255) near = true;
+          else if (y > 0 && a[i - w] === 255) near = true;
+          else if (y < h - 1 && a[i + w] === 255) near = true;
+          if (!near) { d[i * 4 + 3] = 0; continue; }
+        }
+        let sum = 0, cnt = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy; if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            const xx = x + dx; if (xx < 0 || xx >= w) continue;
+            sum += a[yy * w + xx]; cnt++;
+          }
+        }
+        d[i * 4 + 3] = Math.round(sum / cnt);
+      }
+    }
+    prog(95);
+    return d;
+  }
+
+  function bounds(d, w, h) {
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (d[(y * w + x) * 4 + 3] > 16) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return { x: 0, y: 0, w: w, h: h };
+    return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
   }
 }
 
-$('make').onclick = async () => {
-  if (!file) return;
-  $('make').disabled = true; $('download').disabled = true;
-  try {
-    if (cutoutFor !== file) { status('Tayyorlanmoqda…'); cutout = await makeCutout(file); cutoutFor = file; }
-    progress(null);
-    await Promise.all([document.fonts.load('800 70px Unbounded'), document.fonts.load('700 40px Onest')]);
-    draw();
-    $('empty').style.display = 'none';
-    $('download').disabled = false;
-    if (fallback) status('Orqa fonni olib tashlab bo\'lmadi — internetni tekshirib, qayta bosing. Hozircha asl surat ishlatildi.', true);
-    else status('Tayyor. Rangni almashtiring yoki kartochkani yuklab oling.');
-  } finally { $('make').disabled = false; }
-};
+function createWorker() {
+  const src = "(" + workerMain.toString() + ")()";
+  state.workerUrl = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  state.worker = new Worker(state.workerUrl);
+}
+function destroyWorker() {
+  if (state.worker) { state.worker.terminate(); state.worker = null; }
+  if (state.workerUrl) { URL.revokeObjectURL(state.workerUrl); state.workerUrl = null; }
+}
 
-function wrap(text, maxW, maxLines) {
-  const words = text.split(/\s+/).filter(Boolean), lines = []; let line = '';
-  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width <= maxW) line = t; else { if (line) lines.push(line); line = w; } }
+/* =====================================================================
+   RASMNI TAYYORLASH (max 900px) — xotirani tejash
+   ===================================================================== */
+async function loadAndShrink(file) {
+  let bitmap = null, url = null, img = null, w, h;
+  if (window.createImageBitmap) {
+    try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) { bitmap = null; }
+  }
+  if (bitmap) { w = bitmap.width; h = bitmap.height; }
+  else {
+    url = URL.createObjectURL(file);
+    img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    w = img.naturalWidth; h = img.naturalHeight;
+  }
+  const scale = Math.min(1, CONFIG.MAX_SIDE / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = cw; canvas.height = ch;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap || img, 0, 0, cw, ch);
+  const imageData = ctx.getImageData(0, 0, cw, ch);
+
+  // Majburiy tozalash
+  if (bitmap && bitmap.close) bitmap.close();
+  if (url) URL.revokeObjectURL(url);
+  if (img) { img.onload = null; img.onerror = null; img.src = ""; }
+  canvas.width = 0; canvas.height = 0;
+  return imageData;
+}
+
+function runWorker(imageData, mode) {
+  return new Promise((resolve, reject) => {
+    createWorker();
+    state.worker.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "progress") setProgress("bg", 35 + m.pct * 0.5); // 35% -> 85%
+      else if (m.type === "info" && m.msg === "ai-failed") { setProgress("bg", 40); }
+      else if (m.type === "done") { resolve(m); }
+      else if (m.type === "error") { reject(new Error(m.msg)); }
+    };
+    state.worker.onerror = (err) => reject(new Error(err.message || "worker error"));
+    const buf = imageData.data.buffer;
+    state.worker.postMessage({ buffer: buf, width: imageData.width, height: imageData.height, mode: mode }, [buf]);
+  });
+}
+
+/* =====================================================================
+   KARTOCHKA CHIZISH (1080x1440)
+   ===================================================================== */
+function wrapLines(ctx, text, maxW) {
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width <= maxW || !line) line = test;
+    else { lines.push(line); line = w; }
+  }
   if (line) lines.push(line);
-  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
   return lines;
 }
-function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function starPath(ctx, cx, cy, ro, ri, pts) {
+  ctx.beginPath();
+  for (let i = 0; i < pts * 2; i++) {
+    const r = i % 2 === 0 ? ro : ri, a = Math.PI * i / pts - Math.PI / 2;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
 
-function draw() {
-  const W = canvas.width, H = canvas.height, pad = 72;
-  const g = ctx.createRadialGradient(W / 2, H * .55, 60, W / 2, H * .55, H * .8);
-  g.addColorStop(0, theme.a); g.addColorStop(1, theme.b);
+function renderCard(canvas, cutout, data, tp) {
+  const W = CONFIG.OUT_W, H = CONFIG.OUT_H;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+
+  // Fon
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, tp.grad[0]); g.addColorStop(1, tp.grad[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (tp.grid) {
+    ctx.strokeStyle = "rgba(34,211,238,0.10)"; ctx.lineWidth = 2;
+    for (let x = 0; x <= W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  }
+  if (tp.id === "premium") {
+    const rg = ctx.createRadialGradient(W / 2, 650, 50, W / 2, 650, 600);
+    rg.addColorStop(0, "rgba(212,175,55,0.25)"); rg.addColorStop(1, "rgba(212,175,55,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  }
 
   // Sarlavha
-  const title = $('title').value.trim();
-  let y = pad;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  if (title) {
-    ctx.fillStyle = theme.title; ctx.font = '800 70px Unbounded';
-    for (const l of wrap(title, W - pad * 2, 2)) { ctx.fillText(l, pad, y); y += 84; }
+  ctx.fillStyle = tp.text; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  let size = 86, lines;
+  do {
+    ctx.font = "800 " + size + "px " + FONT;
+    lines = wrapLines(ctx, data.name.toUpperCase(), 920);
+    size -= 4;
+  } while ((lines.length > 2 || lines.some(l => ctx.measureText(l).width > 920)) && size > 40);
+  const lh = size + 14;
+  lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 150 + i * lh));
+  ctx.fillStyle = tp.accent;
+  roundRect(ctx, W / 2 - 80, 150 + (Math.min(lines.length, 2) - 1) * lh + 28, 160, 10, 5); ctx.fill();
+
+  // Mahsulot
+  const bx = 90, by = 310, bw = 900, bh = 720;
+  const sc = Math.min(bw / cutout.width, bh / cutout.height);
+  const pw = cutout.width * sc, ph = cutout.height * sc;
+  const px = bx + (bw - pw) / 2, py = by + (bh - ph) / 2;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.beginPath(); ctx.ellipse(W / 2, py + ph + 10, pw * 0.38, 26, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = tp.id === "premium" ? "rgba(212,175,55,0.45)" : "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = 40; ctx.shadowOffsetY = 22;
+  ctx.drawImage(cutout, px, py, pw, ph);
+  ctx.restore();
+
+  // Chegirma nishoni
+  if (data.discount > 0) {
+    const cx = 200, cy = 420;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.2); ctx.translate(-cx, -cy);
+    starPath(ctx, cx, cy, 130, 106, 16);
+    ctx.fillStyle = tp.discBg; ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = tp.discText; ctx.textBaseline = "middle";
+    ctx.font = "900 74px " + FONT; ctx.fillText("-" + data.discount + "%", cx, cy + 4);
+    ctx.restore();
+  }
+
+  // Stiker
+  if (data.stickerText) {
+    const cx = 880, cy = 430;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.2);
+    ctx.fillStyle = tp.stBg; ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+    ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = tp.stText; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.arc(0, 0, 102, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = tp.stText; ctx.textBaseline = "middle";
+    let fs = 44, sl;
+    do { ctx.font = "900 " + fs + "px " + FONT; sl = wrapLines(ctx, data.stickerText, 170); fs -= 3; }
+    while ((sl.length > 2 || sl.some(l => ctx.measureText(l).width > 175)) && fs > 22);
+    const slh = fs + 10;
+    sl.slice(0, 2).forEach((l, i) => ctx.fillText(l, 0, (i - (Math.min(sl.length, 2) - 1) / 2) * slh));
+    ctx.restore();
   }
 
   // Afzalliklar
-  const feats = ['f1', 'f2', 'f3'].map(id => $(id).value.trim()).filter(Boolean);
-  ctx.font = '700 40px Onest';
-  const pH = 90, gap = 20, block = feats.length ? feats.length * pH + (feats.length - 1) * gap : 0;
-  let fy = H - pad - block;
+  const y0 = 1085, ph2 = 86, gap = 20;
+  data.benefits.forEach((b, i) => {
+    const y = y0 + i * (ph2 + gap);
+    ctx.fillStyle = tp.pillBg; roundRect(ctx, 90, y, 900, ph2, 43); ctx.fill();
+    ctx.fillStyle = tp.accent; ctx.beginPath(); ctx.arc(147, y + ph2 / 2, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = tp.id === "premium" || tp.id === "tech" || tp.id === "minimal" ? "#ffffff" : "#ffffff";
+    if (tp.id === "premium") ctx.fillStyle = "#0a0a0a";
+    if (tp.id === "tech") ctx.fillStyle = "#0f172a";
+    ctx.font = "900 34px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("✓", 147, y + ph2 / 2 + 2);
+    ctx.fillStyle = tp.pillText; ctx.textAlign = "left";
+    let fs = 40; ctx.font = "700 " + fs + "px " + FONT;
+    while (ctx.measureText(b).width > 760 && fs > 24) { fs -= 2; ctx.font = "700 " + fs + "px " + FONT; }
+    ctx.fillText(b, 197, y + ph2 / 2 + 2);
+  });
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+}
 
-  // Mahsulot
-  const top = y + 24, bottom = (feats.length ? fy : H - pad) - 28;
-  const aH = Math.max(220, bottom - top), aW = W - pad * 2;
-  const s = Math.min(aW / cutout.width, aH / cutout.height);
-  const iw = cutout.width * s, ih = cutout.height * s, ix = (W - iw) / 2, iy = top + (aH - ih) / 2;
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 54; ctx.shadowOffsetY = 26;
-  ctx.drawImage(cutout, ix, iy, iw, ih); ctx.restore();
+/* =====================================================================
+   ASOSIY OQIM: KARTOCHKA YASASH
+   ===================================================================== */
+function readForm() {
+  const tp = currentTpl();
+  const name = $("pName").value.trim();
+  const benefits = [$("b1").value.trim(), $("b2").value.trim(), $("b3").value.trim()].filter(Boolean);
+  const discount = Math.max(0, Math.min(90, parseInt($("pDisc").value, 10) || 0));
+  const st = STICKERS.find(s => s.id === state.sticker);
+  const stickerText = st && st.id !== "none" ? t(st.key) : "";
+  return { tp, name, benefits, discount, stickerText };
+}
 
-  for (const f of feats) {
-    const t = wrap(f, W - pad * 2 - 130, 1)[0];
-    const w = Math.min(W - pad * 2, ctx.measureText(t).width + 128);
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.16)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
-    ctx.fillStyle = theme.pill; rr(pad, fy, w, pH, pH / 2); ctx.fill(); ctx.restore();
-    const cx = pad + 46, cy = fy + pH / 2;
-    ctx.fillStyle = theme.pillText; ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = theme.pill; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(cx - 11, cy + 1); ctx.lineTo(cx - 2, cy + 10); ctx.lineTo(cx + 13, cy - 9); ctx.stroke();
-    ctx.fillStyle = theme.pillText; ctx.textBaseline = 'middle'; ctx.fillText(t, pad + 88, cy + 2);
-    fy += pH + gap;
+async function createCard() {
+  if (state.busy) return;
+  clearFormError();
+  const f = readForm();
+  if (!state.file) return showFormError(t("errPhoto"));
+  if (!f.name) return showFormError(t("errName"));
+  if (f.tp.discReq && !(f.discount > 0)) return showFormError(t("errDisc"));
+  if (!canUse()) return openRegModal(true);
+
+  state.busy = true;
+  showProgress(true);
+  try {
+    setProgress("prep", 5);
+    await new Promise(r => setTimeout(r, 30));            // UI progressni ko'rsatib olsin
+    setProgress("prep", 15);
+    const imageData = await loadAndShrink(state.file);
+    setProgress("prep", 35);
+
+    const res = await runWorker(imageData, state.mode);
+    destroyWorker();
+    setProgress("bg", 88);
+
+    // Natijani kesib (bbox) yangi canvasga olamiz
+    if (state.cutout) { state.cutout.width = 0; state.cutout.height = 0; state.cutout = null; }
+    const full = document.createElement("canvas");
+    full.width = res.width; full.height = res.height;
+    full.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(res.buffer), res.width, res.height), 0, 0);
+    const c = document.createElement("canvas");
+    c.width = res.bbox.w; c.height = res.bbox.h;
+    c.getContext("2d").drawImage(full, res.bbox.x, res.bbox.y, res.bbox.w, res.bbox.h, 0, 0, res.bbox.w, res.bbox.h);
+    full.width = 0; full.height = 0;                        // xotirani bo'shatish
+    state.cutout = c;
+
+    setProgress("draw", 92);
+    await new Promise(r => setTimeout(r, 20));
+    renderCard($("resultCanvas"), c, f, f.tp);
+    setProgress("draw", 100);
+
+    addXP(CONFIG.XP_PER_CARD);
+    $("xpToast").textContent = t("xpGot");
+    showStep(3);
+  } catch (err) {
+    console.error(err);
+    destroyWorker();
+    showFormError(t("errFail"));
+  } finally {
+    showProgress(false);
+    state.busy = false;
   }
 }
-['title', 'f1', 'f2', 'f3'].forEach(id => $(id).addEventListener('input', () => { if (cutout) draw(); }));
 
-$('download').onclick = () => {
-  const name = ($('title').value.trim() || 'kartochka').replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40);
-  canvas.toBlob(b => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(b); a.download = name + '.png'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  }, 'image/png');
-};
+function downloadCard() {
+  if (!canUse()) return openRegModal(true);
+  $("resultCanvas").toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "sotar-kartochka-" + Date.now() + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }, "image/png");
+}
+
+function resetAll() {
+  state.file = null;
+  if (state.cutout) { state.cutout.width = 0; state.cutout.height = 0; state.cutout = null; }
+  const rc = $("resultCanvas"); rc.getContext("2d").clearRect(0, 0, rc.width, rc.height);
+  $("fileInput").value = ""; $("preview").classList.add("hidden"); $("preview").removeAttribute("src");
+  $("fileLabel").textContent = t("pickPhoto");
+  ["pName","b1","b2","b3","pDisc"].forEach(id => { $(id).value = ""; });
+  clearFormError();
+  showStep(1);
+}
+
+/* =====================================================================
+   RO'YXATDAN O'TISH (faqat tekin davr tugagach yoki Pro bosilganda)
+   ===================================================================== */
+function openRegModal(expired) {
+  $("regSub").textContent = expired ? t("regSubExpired") : t("regSubOpen");
+  $("regError").classList.add("hidden");
+  $("regModal").classList.remove("hidden-force");
+}
+function closeRegModal() { $("regModal").classList.add("hidden-force"); }
+function submitReg() {
+  const name = $("regName").value.trim(), contact = $("regContact").value.trim();
+  const plan = (document.querySelector('input[name="plan"]:checked') || {}).value || "pro";
+  if (!name || !contact) { const e = $("regError"); e.textContent = t("errReg"); e.classList.remove("hidden"); return; }
+  store.set("sotar_user", JSON.stringify({ name, contact }));
+  // DIQQAT: haqiqiy to'lov yo'q. Backend bo'lmasa, tarif faqat belgilanadi (demo).
+  // To'lov (Click/Payme) va tarifni serverda tekshirishni backendga ulang.
+  store.set("sotar_plan", plan);
+  if (CONFIG.API_BASE) {
+    fetch(CONFIG.API_BASE + "/signup", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, contact, plan, code: store.get("sotar_code"), refBy: store.get("sotar_ref_by") })
+    }).catch(() => {});
+  }
+  closeRegModal();
+}
+
+/* =====================================================================
+   HODISALAR
+   ===================================================================== */
+function bindEvents() {
+  $("langSwitch").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-lang]"); if (!b) return;
+    state.lang = b.dataset.lang; store.set("sotar_lang", state.lang); applyLang();
+  });
+  $("tplGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tpl]"); if (!b) return;
+    state.tplId = b.dataset.tpl; renderTemplates(); updateFormForTemplate(); showStep(2);
+  });
+  $("backTo1").addEventListener("click", () => showStep(1));
+  $("stickerChips").addEventListener("change", (e) => { if (e.target.name === "sticker") state.sticker = e.target.value; });
+  $("modeChips").addEventListener("change", (e) => { if (e.target.name === "mode") state.mode = e.target.value; });
+  $("fileInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    state.file = f;
+    $("fileLabel").textContent = t("fileChosen") + ": " + f.name;
+    const url = URL.createObjectURL(f), pv = $("preview");
+    pv.onload = () => { URL.revokeObjectURL(url); pv.onload = null; };   // Blob URL darhol tozalanadi
+    pv.src = url; pv.classList.remove("hidden");
+  });
+  $("createBtn").addEventListener("click", createCard);
+  $("downloadBtn").addEventListener("click", downloadCard);
+  $("againBtn").addEventListener("click", resetAll);
+  $("copyRef").addEventListener("click", () => {
+    copyText(myRefLink()).then(() => {
+      const b = $("copyRef"); b.textContent = t("copied");
+      setTimeout(() => { b.textContent = t("copy"); }, 1800);
+    });
+  });
+  $("proBtn").addEventListener("click", () => openRegModal(!canUse()));
+  $("regClose").addEventListener("click", closeRegModal);
+  $("regSubmit").addEventListener("click", submitReg);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncBonus(); });
+}
+
+/* =====================================================================
+   ISHGA TUSHIRISH
+   ===================================================================== */
+(function init() {
+  const saved = store.get("sotar_lang");
+  const nav = (navigator.language || "uz").slice(0, 2).toLowerCase();
+  state.lang = saved && I18N[saved] ? saved : (I18N[nav] ? nav : "uz");
+  initTrial();
+  syncBonus();
+  $("refLink").value = myRefLink();
+  bindEvents();
+  applyLang();
+  requestAnimationFrame(tickTimer);
+})();
 </script>
 </body>
 </html>
