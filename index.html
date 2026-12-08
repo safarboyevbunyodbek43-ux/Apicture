@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sotar — Apicture</title>
+<title>apicture.uz</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   html, body { -webkit-tap-highlight-color: transparent; }
@@ -26,7 +26,7 @@
 <!-- ================= SARLAVHA ================= -->
 <header class="max-w-3xl mx-auto px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
   <div>
-    <div class="text-2xl font-black tracking-tight text-indigo-600">Sotar</div>
+    <div class="text-2xl font-black tracking-tight text-indigo-600">apicture.uz</div>
     <div class="text-xs text-slate-500" data-i18n="tagline"></div>
   </div>
   <div class="flex items-center gap-2">
@@ -924,7 +924,7 @@ function downloadCard() {
     if (!blob) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = "sotar-kartochka-" + Date.now() + ".png";
+    a.href = url; a.download = "apicture-uz-kartochka-" + Date.now() + ".png";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }, "image/png");
